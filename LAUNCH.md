@@ -58,7 +58,7 @@ Attach `pagework-demo.mp4`. Keep any link for the first reply, not the main post
 >
 > It's page-level editing only: no OCR, no text rewriting, no sign-up and no server. The demo above is me fixing the specimen with 3 clicks + a scroll.
 >
-> Source and the single file are here: [link]
+> Source and the single file are here: https://github.com/CamTosh/pagework
 
 ## Alternate shorter post
 

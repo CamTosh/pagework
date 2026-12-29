@@ -2,7 +2,9 @@
 
 [github.com/CamTosh/pagework](https://github.com/CamTosh/pagework)
 
-**Fix a PDF. Upload nothing.**  
+[![Check](https://github.com/CamTosh/pagework/actions/workflows/check.yml/badge.svg)](https://github.com/CamTosh/pagework/actions/workflows/check.yml)
+
+**Fix a PDF. Upload nothing.**
 A local-first PDF workbench that lives in one self-contained HTML file.
 
 Reorder, rotate, remove, and merge pages with real previews, then export one clean file. No upload, no account, no watermark. One tab, one file, about 2.5 MB.
@@ -95,6 +97,8 @@ npm run demo         # rerecords the demo (needs ffmpeg on PATH)
 npm test             # 21 browser checks with Playwright Core + the installed Chrome
 npm run check:offline
 ```
+
+GitHub Actions runs `npm test` and `npm run check:offline` on every push; see [.github/workflows/check.yml](.github/workflows/check.yml).
 
 The shipped artifact is **Pagework.html** at the project root. `npm run build` writes the same content to `dist/index.html` before copying it. The build uses Vite with `vite-plugin-singlefile`, so script, CSS, fonts and the PDF worker are inlined.
 
