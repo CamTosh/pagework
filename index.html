@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f1e9">
+  <meta name="description" content="Pagework is a local-only PDF workbench. Reorder, rotate, remove and merge pages in your browser — nothing is uploaded.">
+  <title>Pagework — a local PDF workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23f3f1e9'/%3E%3Cpath d='M16 4v24M4 16h24' stroke='%2311150f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%232046f0'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#pageGrid">Skip to pages</a>
+
+  <svg class="icon-symbols" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+    <symbol id="i-rot-left" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-rot-right" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-view" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/><path d="M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.25" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.25" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 6"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand" aria-label="Pagework">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+            <path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="18" cy="18" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="18" cy="18" r="4.25" fill="#2046f0"/>
+          </svg>
+          <span class="brand-word">Pagework</span>
+        </div>
+        <span class="brand-sub">Local PDF workbench</span>
+        <div class="history" role="group" aria-label="History">
+          <button class="icon-button" id="undoBtn" type="button" aria-label="Undo" title="Undo" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-undo"/></svg>
+          </button>
+          <button class="icon-button" id="redoBtn" type="button" aria-label="Redo" title="Redo" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-end">
+        <span class="privacy-chip"><span class="privacy-dot" aria-hidden="true"></span>Stays on this device</span>
+        <button class="button button-outline" id="addBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span>Add PDFs</span>
+        </button>
+        <button class="button button-primary" id="exportBtn" type="button" disabled>
+          <span class="button-label">Export PDF</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="ticket" aria-label="Document details">
+        <div class="ticket-top">
+          <span class="eyebrow">Job ticket</span>
+          <span class="ticket-no">LOCAL / 001</span>
+        </div>
+
+        <div class="ticket-count-row">
+          <output class="ticket-count" id="ticketCount" aria-label="0 pages on the bench">00</output>
+          <div class="ticket-count-copy">
+            <span id="ticketCountLabel">pages on the bench</span>
+            <span class="ticket-count-note">one file out.</span>
+          </div>
+        </div>
+
+        <label class="field" for="exportName">
+          <span class="eyebrow">Export name</span>
+          <span class="name-field">
+            <input id="exportName" type="text" name="exportName" placeholder="pagework" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="exportNameHint">
+            <span class="name-ext" aria-hidden="true">.pdf</span>
+          </span>
+          <span class="visually-hidden" id="exportNameHint">The download name for your exported PDF.</span>
+        </label>
+
+        <section class="source-section" aria-labelledby="sourcesLabel">
+          <div class="source-heading">
+            <h2 class="eyebrow" id="sourcesLabel">Sources</h2>
+            <span class="source-count" id="sourceCount"></span>
+          </div>
+          <ul class="source-list" id="sourceList" aria-label="PDFs on the bench"></ul>
+          <p class="sources-empty" id="sourcesEmpty">Nothing on the table yet.</p>
+        </section>
+
+        <div class="ticket-actions">
+          <button class="button button-outline" id="addBtnSide" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span>Add PDFs</span>
+          </button>
+          <button class="text-button" id="clearBtn" type="button" disabled>Clear pages</button>
+        </div>
+
+        <p class="privacy-note">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>
+          <span><strong>Stays on this device.</strong> The files go from your disk to this tab, and that’s the whole trip.</span>
+        </p>
+
+        <div class="ticket-foot">
+          <button class="text-button" id="keysBtn" type="button">Keyboard shortcuts</button>
+          <span class="ticket-stamp">PAGEWORK / 1.0</span>
+        </div>
+      </aside>
+
+      <main class="bench" id="bench" tabindex="-1">
+        <header class="bench-head" id="benchHead" hidden>
+          <div class="bench-title-wrap">
+            <h1 class="bench-title">On the bench</h1>
+            <p class="bench-meta" id="benchMeta"></p>
+          </div>
+          <div class="bench-tools">
+            <p class="bench-hint">Click a page to select it. Shift-click for a run.</p>
+            <button class="text-button" id="selectAllBtn" type="button">Select all</button>
+          </div>
+        </header>
+
+        <div class="order-rule" id="orderRule" hidden>
+          <span>Export order</span>
+          <span class="order-line" aria-hidden="true"></span>
+          <span>left to right, top to bottom</span>
+        </div>
+
+        <ol class="page-grid" id="pageGrid" aria-label="Pages in export order"></ol>
+
+        <section class="empty-state" id="emptyState" aria-labelledby="emptyTitle">
+          <div class="empty-copy">
+            <p class="empty-kicker"><span class="empty-tick" aria-hidden="true"></span>A local PDF workbench</p>
+            <h1 class="empty-title" id="emptyTitle">Put a PDF<br>on the table.</h1>
+            <p class="empty-lede">Reorder pages, twist them straight, pull out what you don’t need. Take one clean file with you.</p>
+            <div class="empty-actions">
+              <button class="button button-primary button-large" id="emptyAddBtn" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
+                <span>Choose PDFs</span>
+              </button>
+              <button class="button button-outline button-large" id="sampleBtn" type="button">
+                <span>Try the specimen</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+            <p class="empty-privacy">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>
+              <span>Your files stay in this tab. No uploads, no account, no watermark.</span>
+            </p>
+          </div>
+
+          <div class="empty-art" aria-hidden="true">
+            <div class="specimen-back"></div>
+            <div class="specimen">
+              <div class="specimen-head"><span>PAGEWORK / SPECIMEN</span><span>01</span></div>
+              <div class="specimen-big">PDF</div>
+              <div class="specimen-rule"></div>
+              <p class="specimen-line">On the table.<br>Off the record.</p>
+              <div class="specimen-foot"><span>REARRANGE</span><span>ROTATE</span><span>RELEASE</span></div>
+            </div>
+            <div class="specimen-sticker">NO UPLOAD<br>NO ACCOUNT</div>
+            <span class="crop crop-tl"></span>
+            <span class="crop crop-tr"></span>
+            <span class="crop crop-bl"></span>
+            <span class="crop crop-br"></span>
+            <span class="specimen-caption">FIG. 01 — READY WHEN YOU ARE</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="selection-bar" id="selectionBar" role="region" aria-label="Selected page actions" hidden>
+      <span class="selection-count" id="selectionCount" aria-live="polite" aria-atomic="true">0 selected</span>
+      <span class="selection-rule" aria-hidden="true"></span>
+      <div class="selection-actions">
+        <button class="bar-button" id="rotateLeftBtn" type="button" aria-label="Rotate left" title="Rotate left (Shift+R)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rot-left"/></svg>
+          <span>Rotate left</span>
+        </button>
+        <button class="bar-button" id="rotateRightBtn" type="button" aria-label="Rotate right" title="Rotate right (R)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rot-right"/></svg>
+          <span>Rotate right</span>
+        </button>
+        <button class="bar-button" id="moveEarlierBtn" type="button" aria-label="Move earlier" title="Move earlier">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+          <span>Earlier</span>
+        </button>
+        <button class="bar-button" id="moveLaterBtn" type="button" aria-label="Move later" title="Move later">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          <span>Later</span>
+        </button>
+        <button class="bar-button" id="saveSelectedBtn" type="button" aria-label="Save selected pages as a PDF" title="Save selected pages as a PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>Save selected</span>
+        </button>
+        <button class="bar-button bar-button-danger" id="deleteSelectedBtn" type="button" aria-label="Delete selected pages" title="Delete selected pages (Backspace)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>
+          <span>Delete</span>
+        </button>
+      </div>
+      <button class="selection-close" id="clearSelectionBtn" type="button" aria-label="Clear selection" title="Clear selection (Esc)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <div class="drop-overlay" id="dropOverlay" aria-hidden="true" hidden>
+      <div class="drop-card">
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
+        <p>Drop PDFs to add them</p>
+        <span>They’ll land at the end of the bench.</span>
+      </div>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+    <div class="busy-pill" id="busyPill" role="status" aria-live="polite" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="busyText"></span>
+    </div>
+
+    <div class="visually-hidden" id="srStatus" aria-live="polite" aria-atomic="true"></div>
+
+    <input id="fileInput" type="file" accept=".pdf,application/pdf" multiple hidden>
+
+    <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
+      <div class="preview-head">
+        <div class="preview-title-group">
+          <span class="eyebrow preview-eyebrow">Page in view</span>
+          <h2 class="preview-title" id="previewTitle">Page 01</h2>
+          <p class="preview-sub" id="previewSub"></p>
+        </div>
+        <button class="icon-button-light" id="previewCloseBtn" type="button" aria-label="Close preview">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="preview-stage">
+        <button class="preview-nav" id="previewPrevBtn" type="button" aria-label="Previous page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+        </button>
+        <div class="preview-paper" id="previewPaper">
+          <span class="preview-loader" id="previewLoader">Rendering page…</span>
+          <img id="previewImg" alt="" hidden>
+        </div>
+        <button class="preview-nav" id="previewNextBtn" type="button" aria-label="Next page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
+      </div>
+      <footer class="preview-foot">
+        <span class="preview-meta" id="previewMeta"></span>
+        <div class="preview-actions">
+          <button class="preview-action" id="previewRotateLeftBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rot-left"/></svg>
+            <span>Rotate left</span>
+          </button>
+          <button class="preview-action" id="previewRotateRightBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rot-right"/></svg>
+            <span>Rotate right</span>
+          </button>
+        </div>
+      </footer>
+    </dialog>
+
+    <dialog class="keys-dialog" id="keysDialog" aria-labelledby="keysTitle">
+      <div class="keys-head">
+        <div>
+          <span class="eyebrow">Reference</span>
+          <h2 id="keysTitle">Keyboard shortcuts</h2>
+        </div>
+        <button class="icon-button" id="keysCloseBtn" type="button" aria-label="Close keyboard shortcuts">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <dl class="keys-list">
+        <div><dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd></dt><dd>Undo</dd></div>
+        <div><dt><kbd>Shift</kbd> + <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd></dt><dd>Redo</dd></div>
+        <div><dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>A</kbd></dt><dd>Select all pages</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Rotate selected pages right</dd></div>
+        <div><dt><kbd>Shift</kbd> + <kbd>R</kbd></dt><dd>Rotate selected pages left</dd></div>
+        <div><dt><kbd>Backspace</kbd> / <kbd>Delete</kbd></dt><dd>Delete selected pages</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Clear selection or close a dialog</dd></div>
+      </dl>
+      <p class="keys-note">Shortcuts pause while you’re typing in the export name.</p>
+    </dialog>
+
+    <noscript>
+      <div class="noscript">Pagework runs entirely in this tab and needs JavaScript. Enable it, then reload.</div>
+    </noscript>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# The shipped app is a generated 2.5 MB single-file bundle.
+Pagework.html linguist-generated=true -diff
+dist/ linguist-generated=true
+src/sample-data.js linguist-generated=true
+
+*.pdf binary
+*.png binary
+*.mp4 binary
+*.webm binary
+*.woff2 binary
